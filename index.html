@@ -1,171 +1,1849 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GMU Digital ID Card Generator</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 Aura Recap Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #060913;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --neon-cyan: #00f0ff;
+      --neon-purple: #8b5cf6;
+      --neon-gold: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-glow: rgba(0, 240, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 50% 30%, #0f172a 0%, #060913 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      overflow-x: hidden;
+      padding-bottom: 30px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: rgba(6, 9, 19, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-text {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 1.5px;
+      color: #fff;
+    }
+
+    .logo-text span {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .help-btn {
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reset-btn {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Stages */
+    .stage {
+      display: none;
+      padding: 14px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .stage.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-subtitle {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--neon-cyan);
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ==================== PRO 3D EARTH & STARFIELD ==================== */
+    .universe-container {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      background: 
+        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.16) 0%, rgba(6, 9, 19, 0.96) 72%),
+        radial-gradient(2px 2px at 20% 30%, #fff, transparent),
+        radial-gradient(2px 2px at 80% 25%, #00f0ff, transparent),
+        radial-gradient(1.5px 1.5px at 35% 75%, #fbbf24, transparent),
+        radial-gradient(2px 2px at 70% 80%, #fff, transparent);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 24px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.95), 0 10px 30px rgba(0, 0, 0, 0.6);
+      perspective: 900px;
+    }
+
+    /* 4 Category Boxes at Corners */
+    .category-box {
+      position: absolute;
+      width: 112px;
+      height: 92px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .category-box.pulse-absorb {
+      transform: scale(1.08);
+      border-color: var(--neon-gold);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.6);
+    }
+
+    #box-individual { top: 12px; left: 12px; }
+    #box-group      { top: 12px; right: 12px; }
+    #box-event      { bottom: 12px; left: 12px; }
+    #box-vibes      { bottom: 12px; right: 12px; }
+
+    .box-header {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      line-height: 1.2;
+    }
+
+    .box-count {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: var(--neon-purple);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    .box-preview {
+      display: flex;
+      gap: 3px;
+      overflow: hidden;
+      height: 44px;
+      align-items: center;
+    }
+
+    .box-preview img {
+      width: 30px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Center 3D Earth */
+    .earth-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 180px;
+      height: 180px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      z-index: 5;
+    }
+
+    .earth-globe {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #38bdf8 0%, #1d4ed8 45%, #020617 88%);
+      box-shadow:
+        0 0 35px rgba(0, 240, 255, 0.65),
+        0 0 70px rgba(99, 102, 241, 0.35),
+        inset -18px -18px 28px rgba(0, 0, 0, 0.92),
+        inset 8px 8px 18px rgba(186, 230, 253, 0.55);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      animation: earthFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes earthFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .earth-grid {
+      position: absolute;
+      width: 200%;
+      height: 100%;
+      background-image: 
+        repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.22) 0px, rgba(0, 240, 255, 0.22) 1px, transparent 1px, transparent 16px),
+        repeating-linear-gradient(0deg, rgba(0, 240, 255, 0.18) 0px, rgba(0, 240, 255, 0.18) 1px, transparent 1px, transparent 16px);
+      animation: gridSlide 6s linear infinite;
+    }
+
+    @keyframes gridSlide {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .earth-label {
+      position: relative;
+      z-index: 3;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      background: rgba(6, 9, 19, 0.8);
+      padding: 3px 7px;
+      border-radius: 10px;
+      border: 1px solid var(--neon-cyan);
+      color: #fff;
+    }
+
+    /* 3D Tilted Saturn/Orbit Ring */
+    .orbit-ring {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      border: 2px solid rgba(0, 240, 255, 0.45);
+      border-top-color: var(--neon-gold);
+      border-bottom-color: var(--neon-purple);
+      border-radius: 50%;
+      transform: rotateX(58deg) rotateY(-12deg);
+      animation: orbitSpin3D 7s linear infinite;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+      pointer-events: none;
+    }
+
+    @keyframes orbitSpin3D {
+      0% { transform: rotateX(58deg) rotateY(-12deg) rotateZ(0deg); }
+      100% { transform: rotateX(58deg) rotateY(-12deg) rotateZ(360deg); }
+    }
+
+    .orbit-photo {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--neon-cyan);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Aura Farming Shockwave & Hyper-Spin */
+    .earth-wrapper.aura-farming .earth-globe {
+      animation: hyperEarth 0.25s linear infinite !important;
+      box-shadow: 0 0 60px #fbbf24, 0 0 110px #00f0ff !important;
+    }
+
+    .earth-wrapper.aura-farming .orbit-ring {
+      animation: hyperRing 0.3s linear infinite !important;
+      border-width: 3px;
+      border-color: #fbbf24;
+    }
+
+    @keyframes hyperEarth {
+      0% { transform: scale(1.18) rotate(0deg); }
+      50% { transform: scale(1.24) rotate(180deg); }
+      100% { transform: scale(1.18) rotate(360deg); }
+    }
+
+    @keyframes hyperRing {
+      0% { transform: rotateX(45deg) rotateZ(0deg) scale(1.2); }
+      100% { transform: rotateX(45deg) rotateZ(360deg) scale(1.2); }
+    }
+
+    /* Flying Photo Clone during Aura Farming */
+    .flying-photo-shard {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 18px #fbbf24, 0 0 30px #00f0ff;
+      z-index: 50;
+      pointer-events: none;
+      transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s ease;
+    }
+
+    /* Upload Pills */
+    .upload-section {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hint-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      text-align: center;
+    }
+
+    .upload-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-glow);
+      color: #fff;
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+      background: rgba(0, 240, 255, 0.2);
+    }
+
+    /* Primary Neon Button */
+    .primary-glow-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00f0ff, #6366f1);
+      color: #030712;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 240, 255, 0.4);
+      transition: transform 0.2s;
+    }
+
+    .primary-glow-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==================== STAGE 2: DETAILS & AUDIO CUTTER ==================== */
+    .form-card, .render-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .form-card h2, .render-card h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      color: var(--neon-cyan);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--neon-cyan);
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .radio-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .radio-card input:checked + span {
+      color: var(--neon-cyan);
+      font-weight: 600;
+    }
+
+    .captions-wrapper {
+      background: rgba(6, 9, 19, 0.6);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--border-glow);
+      margin-bottom: 15px;
+    }
+
+    .caption-item {
+      margin-bottom: 8px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Audio Upload & Insta-Style Cutter */
+    .audio-upload-btn {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px dashed var(--neon-purple);
+      color: #e9d5ff;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .audio-cutter {
+      margin-top: 12px;
+      background: #090d1a;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .song-title {
+      font-size: 0.78rem;
+      color: var(--neon-gold);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 8px;
+    }
+
+    .waveform-bars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      gap: 2px;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .wave-bar {
+      flex: 1;
+      background: #334155;
+      border-radius: 3px;
+      transition: background 0.2s;
+    }
+
+    .wave-bar.active-clip {
+      background: var(--neon-cyan);
+      box-shadow: 0 0 6px var(--neon-cyan);
+    }
+
+    .trim-time {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--neon-cyan);
+      margin-bottom: 8px;
+    }
+
+    .audio-preview-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mini-btn {
+      background: var(--neon-purple);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .trim-hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* ==================== STAGE 3: VIDEO RENDER & DOWNLOAD ==================== */
+    .progress-wrapper {
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-gold));
+      transition: width 0.25s ease;
+    }
+
+    .status-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 270px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border-glow);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+      background: #000;
+    }
+
+    #recapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .download-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.45);
+      margin-bottom: 8px;
+    }
+
+    /* Double-Back Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      border: 1px solid var(--neon-cyan);
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      z-index: 999;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==================== WELCOME HOW-TO-USE POPUP ==================== */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.88);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .welcome-modal {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(160deg, #0f172a 0%, #060913 100%);
+      border: 1.5px solid var(--neon-cyan);
+      border-radius: 22px;
+      padding: 22px 18px 18px;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.3);
+    }
+
+    .modal-close-x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #f87171;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .welcome-modal h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.02rem;
+      color: var(--neon-cyan);
+      margin-bottom: 12px;
+      padding-right: 28px;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .guide-list li {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.55);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border-left: 3px solid var(--neon-gold);
+    }
+
+    .guide-list li strong {
+      color: var(--neon-cyan);
+    }
+
+    .dev-credit {
+      text-align: center;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.15);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+
+    .dev-credit span {
+      display: block;
+      margin-top: 3px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--neon-gold);
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
 <body>
 
-  <div class="workspace">
-    <!-- LEFT PANEL: FORM -->
+  <!-- Welcome How-To-Use Popup Modal -->
+  <div id="welcomePopup" class="welcome-overlay">
+    <div class="welcome-modal">
+      <button id="closeWelcomeBtn" class="modal-close-x" title="Close">✕</button>
+      <h3>⚡ HOW TO CREATE YOUR RECAP</h3>
+      <ul class="guide-list">
+        <li><strong>1. Add Photos in 4 Boxes:</strong> Niche diye gaye buttons se 4 boxes (Individual, Group, Event, Vibes) me photos daalein. Best & smooth video ke liye total <strong>30–50 photos</strong> tak limit rakhein.</li>
+        <li><strong>2. Aura Farming Spin:</strong> <em>"Aura Farming Process"</em> dabate hi Earth speed se ghumegi aur photos 4 boxes me sort ho jayengi.</li>
+        <li><strong>3. Custom Captions (Yes/No):</strong> Next page par <strong>Yes</strong> click karne par up to 5 custom caption boxes khulenge; <strong>No</strong> par auto pro captions lagenge.</li>
+        <li><strong>4. MP3 Song & Insta Cutter:</strong> Phone se MP3 gaana choose karke slider se apna favourite part cut karein.</li>
+        <li><strong>5. Safe & Easy Controls:</strong> Refresh karne par data delete nahi hoga, 2 baar Back dabane par app exit hoga, aur video ready hote hi direct <strong>MP4 Download</strong> milega.</li>
+      </ul>
+      <div class="dev-credit">
+        THANK YOU FOR USING
+        <span>DEVELOPED BY SUBRAT KUMAR RATHA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Double-Back Toast Notification -->
+  <div id="backToast" class="toast">Press back again to exit app</div>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="logo-text">AURA<span>2026</span></div>
+    <div class="header-actions">
+      <button id="openHelpBtn" class="help-btn" title="How to Use">? Guide</button>
+      <button id="resetDataBtn" class="reset-btn" title="Clear Saved Data">Reset</button>
+    </div>
+  </header>
+
+  <!-- ==================== STAGE 1: EARTH ORBIT & 4 BOXES ==================== -->
+  <main id="stage1" class="stage active">
+    <div class="stage-subtitle">Select photos & start Aura Farming</div>
+
+    <div class="universe-container" id="universeContainer">
+      <!-- Box 1: Top-Left -->
+      <div class="category-box" id="box-individual" data-cat="individual">
+        <div class="box-header">INDIVIDUAL IMG</div>
+        <div class="box-count" id="count-individual">0</div>
+        <div class="box-preview" id="preview-individual"></div>
+      </div>
+
+      <!-- Box 2: Top-Right -->
+      <div class="category-box" id="box-group" data-cat="group">
+        <div class="box-header">GROUP IMAGE</div>
+        <div class="box-count" id="count-group">0</div>
+        <div class="box-preview" id="preview-group"></div>
+      </div>
+
+      <!-- Centerpiece: 3D Rotating Earth + Orbiting Photos -->
+      <div class="earth-wrapper" id="earthWrapper">
+        <div class="orbit-ring" id="orbitRing"></div>
+        <div class="earth-globe" id="earthGlobe">
+          <div class="earth-grid"></div>
+          <span class="earth-label" id="totalPhotosBadge">0 PHOTOS</span>
+        </div>
+      </div>
+
+      <!-- Box 3: Bottom-Left -->
+      <div class="category-box" id="box-event" data-cat="event">
+        <div class="box-header">IMPORTANT EVENT</div>
+        <div class="box-count" id="count-event">0</div>
+        <div class="box-preview" id="preview-event"></div>
+      </div>
+
+      <!-- Box 4: Bottom-Right -->
+      <div class="category-box" id="box-vibes" data-cat="vibes">
+        <div class="box-header">DAILY VIBES</div>
+        <div class="box-count" id="count-vibes">0</div>
+        <div class="box-preview" id="preview-vibes"></div>
+      </div>
+    </div>
+
+    <!-- Upload Controls -->
+    <div class="upload-section">
+      <p class="hint-text">Tap a category to add photos into Earth's orbit (Best: 30–50 total):</p>
+      <div class="upload-pills">
+        <label class="pill-btn">
+          + Individual
+          <input type="file" accept="image/*" multiple data-target="individual" class="photo-input" hidden>
+        </label>
+        <label class="pill-btn">
+          + Group
+          <input type="file" accept="image/*" multiple data-target="group" class="photo-input" hidden>
+        </label>
+        <label class="pill-btn">
+          + Event
+          <input type="file" accept="image/*" multiple data-target="event" class="photo-input" hidden>
+        </label>
+        <label class="pill-btn">
+          + Vibes
+          <input type="file" accept="image/*" multiple data-target="vibes" class="photo-input" hidden>
+        </label>
+      </div>
+    </div>
+
+    <button id="auraFarmBtn" class="primary-glow-btn">
+      Go to Next: Aura Farming Process ⚡
+    </button>
+  </main>
+
+  <!-- ==================== STAGE 2: DETAILS, CAPTIONS & AUDIO CUTTER ==================== -->
+  <section id="stage2" class="stage">
     <div class="form-card">
-      <h2>Welcome Party ID Verification</h2>
+      <h2>Recap Details</h2>
 
-      <!-- STEP 1: VERIFY -->
-<div class="verification-box">
-  <label for="rollInput">Enter Full Roll No (e.g. BA24-035 or BA23-035):</label>
-  <div class="input-inline">
-    <input type="text" id="rollInput" placeholder="e.g. BA24-035">
-    <button type="button" id="verifyBtn" class="btn btn-verify">Verify</button>
-  </div>
-  <div id="statusMessage" class="status-msg"></div>
-</div>
+      <div class="input-group">
+        <label for="recapYear">Recap Year</label>
+        <input type="number" id="recapYear" value="2026" min="2000" max="2099" />
+      </div>
 
-      <!-- STEP 2: DETAILS FORM -->
-      <form id="idForm" class="locked-form">
-        
-        <div class="form-row">
-          <label>Student Full Name:</label>
-          <input type="text" id="nameInput" readonly placeholder="Auto-filled from database">
+      <div class="input-group">
+        <label for="userName">Your Name</label>
+        <input type="text" id="userName" placeholder="Enter your name (e.g. Subrat)" />
+      </div>
+
+      <div class="input-group">
+        <label>Any extra caption you want to show in your video?</label>
+        <div class="toggle-row">
+          <label class="radio-card">
+            <input type="radio" name="extraCaptionToggle" value="no" checked />
+            <span>No (Auto Pro Captions)</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="extraCaptionToggle" value="yes" />
+            <span>Yes (Custom)</span>
+          </label>
         </div>
+      </div>
 
-        <div class="form-row">
-          <label>Upload Student Photo:</label>
-          <input type="file" id="photoInput" accept="image/*" disabled>
-        </div>
-
-        <div class="form-row">
-          <label>Course Type:</label>
-          <div class="radio-box">
-            <label><input type="radio" name="courseType" value="BA" checked disabled> Regular B.A.</label>
-            <label><input type="radio" name="courseType" value="BED" disabled> Integrated B.A. B.Ed</label>
+      <div id="customCaptionsWrapper" class="captions-wrapper hidden">
+        <div id="captionInputsList">
+          <div class="caption-item">
+            <input type="text" class="custom-caption-input" placeholder="Caption 1 (e.g. Unstoppable 2026)" maxlength="45" />
           </div>
         </div>
+        <button type="button" id="addMoreCaptionBtn" class="secondary-btn">+ Add More (1/5)</button>
+      </div>
 
-        <div class="form-row">
-          <label>Department (Honours):</label>
-          <select id="subjectSelect" disabled>
-            <option value="Economics" selected>Economics</option>
-            <option value="English">English</option>
-            <option value="Odia">Odia</option>
-            <option value="History">History</option>
-            <option value="Political Science">Political Science</option>
-            <option value="Geography">Geography</option>
-            <option value="Education">Education</option>
-            <option value="Philosophy">Philosophy</option>
-            <option value="Psychology">Psychology</option>
-            <option value="Sanskrit">Sanskrit</option>
-            <option value="Sociology">Sociology</option>
-            <option value="Hindi">Hindi</option>
-            <option value="Mathematics">Mathematics</option>
-            <option value="Statistics">Statistics</option>
-            <option value="Anthropology">Anthropology</option>
-          </select>
-        </div>
+      <!-- Instagram-Style Audio Picker & Cutter -->
+      <div class="input-group audio-box">
+        <label>Background Music (Optional)</label>
+        <label class="audio-upload-btn">
+          🎵 Choose Song from Phone (MP3/Audio)
+          <input type="file" id="audioFileInput" accept="audio/*" hidden />
+        </label>
 
-        <div class="form-row">
-          <label>Session (Custom Editable):</label>
-          <input type="text" id="sessionInput" placeholder="e.g. 2024-2027" disabled>
-        </div>
+        <div id="audioCutterPanel" class="audio-cutter hidden">
+          <div class="song-title" id="songNameDisplay">song.mp3</div>
+          <div class="waveform-bars" id="waveformBars"></div>
 
-        <div class="button-group">
-          <button type="button" id="downloadBtn" class="btn btn-primary" disabled>Download ID Card (PNG)</button>
-          <button type="button" id="printBtn" class="btn btn-dark" disabled>Print Card</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- RIGHT PANEL: ID CARD PREVIEW (5.3cm x 8.5cm) -->
-    <div class="preview-area">
-      <div class="id-card-wrapper" id="idCard">
-        
-        <!-- SIDE BLUE GRAPHICS -->
-        <div class="curve-graphic-left"></div>
-        <div class="curve-graphic-right"></div>
-
-        <!-- HEADER -->
-        <div class="gmu-header">
-          <div class="logo-box">
-            <img src="logo.png" alt="GMU Logo" class="univ-emblem" onerror="this.src='https://via.placeholder.com/60?text=LOGO'">
-          </div>
-          <div class="title-box">
-            <h1 class="gmu-title">GMU</h1>
-            <h2 class="gmu-subtitle">GANGADHAR MEHER<br>UNIVERSITY</h2>
-          </div>
-        </div>
-
-        <!-- ADDRESS -->
-        <div class="gmu-address">
-          <p class="addr-line">Amruta Vihar, Sambalpur, Odisha - 768004</p>
-          <p class="web-line">Web: www.gmuniversity.ac.in</p>
-        </div>
-
-        <!-- PHOTO (2.5cm x 2.8cm) -->
-        <div class="photo-frame">
-          <img id="cardPhoto" src="https://via.placeholder.com/300x336?text=Photo" alt="Student Photo">
-        </div>
-
-        <!-- NAME STRIP -->
-        <div class="name-strip">
-          <span id="cardName">STUDENT NAME</span>
-        </div>
-
-        <!-- ACADEMIC BOX (4.8cm x 1.4cm) -->
-        <div class="academic-container">
-          <div class="accent-bar"></div>
-          <div class="info-content">
-            <div class="detail-row">
-              <span class="label">Roll No :</span>
-              <span class="val" id="cardRoll">BA24-000</span>
+          <div class="trim-controls">
+            <div class="trim-time">
+              <span>Start: <strong id="trimStartLabel">0:00</strong></span>
+              <span>Clip: <strong id="trimDurationLabel">Auto Sync</strong></span>
             </div>
-            <div class="detail-row stream-row">
-              <span class="label">Stream :</span>
-              <span class="val" id="cardStream">Arts (Honours: Economics)</span>
-            </div>
-            <div class="detail-row">
-              <span class="label">Session :</span>
-              <span class="val" id="cardSession">2024-2027</span>
+            <input type="range" id="audioStartSlider" min="0" max="100" value="0" step="1" />
+            <div class="audio-preview-row">
+              <button type="button" id="previewAudioBtn" class="mini-btn">▶ Preview Cut</button>
+              <span class="trim-hint">Slide to pick best part of song</span>
             </div>
           </div>
+          <audio id="hiddenAudioPlayer"></audio>
         </div>
+      </div>
 
-        <!-- WATERMARK -->
-        <div class="bottom-watermark"></div>
+      <button id="generateVideoBtn" class="primary-glow-btn">
+        Generate Pro Recap Video 🎬
+      </button>
+    </div>
+  </section>
 
-        <!-- SCANNER QR CODE -->
-        <div class="qr-block">
-          <img id="cardQrImage" src="" alt="QR" crossorigin="anonymous">
+  <!-- ==================== STAGE 3: VIDEO RENDERER & MP4 DOWNLOAD ==================== -->
+  <section id="stage3" class="stage">
+    <div class="render-card">
+      <h2 id="renderStatusTitle">Creating Your 2026 Movie...</h2>
+      
+      <div class="progress-wrapper">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="renderProgressFill"></div>
         </div>
-
-        <!-- REGISTRAR SIGNATURE -->
-        <div class="registrar-block">
-          <img src="signature.png" alt="Signature" class="sig-image" onerror="this.style.visibility='hidden'">
-          <span class="sig-label"><!--Registrar</span>-->
+        <div class="status-meta">
+          <span id="renderStatusText">Initializing motion engine...</span>
+          <span id="renderPercentText">0%</span>
         </div>
+      </div>
 
+      <div class="canvas-frame">
+        <canvas id="recapCanvas" width="720" height="1280"></canvas>
+      </div>
+
+      <div id="downloadSection" class="download-actions hidden">
+        <a id="downloadVideoBtn" class="download-btn" download="Recap_2026.mp4">
+          ⬇ Download MP4 Video
+        </a>
+        <button id="editAgainBtn" class="secondary-btn">Edit Details / Photos</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- CROP MODAL -->
-  <div id="cropModal" class="crop-modal">
-    <div class="crop-dialog">
-      <h3>Crop Photo (Passport Size)</h3>
-      <div class="crop-area">
-        <img id="cropImageTarget" src="" alt="Source">
-      </div>
-      <div class="crop-footer">
-        <button id="btnCancelCrop" class="c-btn cancel">Cancel</button>
-        <button id="btnApplyCrop" class="c-btn apply">OK</button>
-      </div>
-    </div>
-  </div>
+  <script>
+    /* ==================== 1. INDEXED-DB STORAGE (REFRESH-PROOF) ==================== */
+    const DB_NAME = "AuraRecap2026DB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "recapState";
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="script.js"></script>
+    let db = null;
+
+    let appState = {
+      photos: {
+        individual: [],
+        group: [],
+        event: [],
+        vibes: []
+      },
+      year: "2026",
+      userName: "",
+      extraCaptionMode: "no",
+      customCaptions: [""],
+      currentStage: "stage1"
+    };
+
+    let audioBufferFile = null;
+    let audioStartSec = 0;
+    let audioTotalSec = 0;
+    let isPreviewPlaying = false;
+
+    function initDB() {
+      return new Promise((resolve) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME);
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve();
+        };
+        request.onerror = () => resolve();
+      });
+    }
+
+    function saveStateToDB() {
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        store.put(appState, "savedRecap");
+      } catch (err) {
+        console.warn("DB Save skipped:", err);
+      }
+    }
+
+    function loadStateFromDB() {
+      return new Promise((resolve) => {
+        if (!db) return resolve(null);
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get("savedRecap");
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function clearDB() {
+      if (!db) return;
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+    }
+
+    /* ==================== 2. MOBILE DOUBLE-BACK NAVIGATION ==================== */
+    let lastBackPressTime = 0;
+
+    function setupMobileBackNavigation() {
+      history.pushState({ page: "aura_app" }, "", location.href);
+
+      window.addEventListener("popstate", () => {
+        if (appState.currentStage === "stage3") {
+          switchStage("stage2");
+          history.pushState({ page: "aura_app" }, "", location.href);
+          return;
+        }
+        if (appState.currentStage === "stage2") {
+          switchStage("stage1");
+          history.pushState({ page: "aura_app" }, "", location.href);
+          return;
+        }
+
+        const now = Date.now();
+        if (now - lastBackPressTime < 2000) {
+          history.back();
+        } else {
+          lastBackPressTime = now;
+          showToast("Press back again to exit app");
+          history.pushState({ page: "aura_app" }, "", location.href);
+        }
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("backToast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    /* ==================== 3. STAGE MANAGEMENT & UI RESTORE ==================== */
+    function switchStage(stageId) {
+      document.querySelectorAll(".stage").forEach((s) => s.classList.remove("active"));
+      document.getElementById(stageId).classList.add("active");
+      appState.currentStage = stageId;
+      saveStateToDB();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderUniverseUI() {
+      const categories = ["individual", "group", "event", "vibes"];
+      let totalPhotos = 0;
+      const allThumbnails = [];
+
+      categories.forEach((cat) => {
+        const list = appState.photos[cat] || [];
+        totalPhotos += list.length;
+
+        document.getElementById(`count-${cat}`).textContent = list.length;
+
+        const previewContainer = document.getElementById(`preview-${cat}`);
+        previewContainer.innerHTML = "";
+        list.slice(-3).forEach((src) => {
+          const img = document.createElement("img");
+          img.src = src;
+          previewContainer.appendChild(img);
+        });
+
+        list.forEach((src) => allThumbnails.push({ src, cat }));
+      });
+
+      document.getElementById("totalPhotosBadge").textContent = `${totalPhotos} PHOTOS`;
+
+      const orbitRing = document.getElementById("orbitRing");
+      orbitRing.innerHTML = "";
+      const orbitItems = allThumbnails.slice(0, 16);
+      const radius = 98;
+
+      orbitItems.forEach((item, index) => {
+        const angle = (index / orbitItems.length) * (2 * Math.PI);
+        const x = radius + radius * Math.cos(angle) - 14;
+        const y = radius + radius * Math.sin(angle) - 14;
+
+        const thumb = document.createElement("img");
+        thumb.src = item.src;
+        thumb.className = "orbit-photo";
+        thumb.style.left = `${x}px`;
+        thumb.style.top = `${y}px`;
+        orbitRing.appendChild(thumb);
+      });
+    }
+
+    /* ==================== 4. PHOTO COMPRESSION & UPLOAD ==================== */
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 960;
+            let w = img.width;
+            let h = img.height;
+
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.querySelectorAll(".photo-input").forEach((input) => {
+      input.addEventListener("change", async (e) => {
+        const category = e.target.dataset.target;
+        const files = Array.from(e.target.files);
+        if (!files.length) return;
+
+        showToast(`Loading ${files.length} photo(s) into Earth orbit...`);
+        for (const file of files) {
+          const compressedDataUrl = await compressImage(file);
+          appState.photos[category].push(compressedDataUrl);
+        }
+
+        renderUniverseUI();
+        saveStateToDB();
+        e.target.value = "";
+      });
+    });
+
+    /* ==================== 5. AURA FARMING PROCESS (REAL FLYING PHOTOS TO 4 BOXES) ==================== */
+    document.getElementById("auraFarmBtn").addEventListener("click", () => {
+      const categories = ["individual", "group", "event", "vibes"];
+      const total = categories.reduce((sum, c) => sum + appState.photos[c].length, 0);
+
+      if (total === 0) {
+        showToast("Please select at least 1 photo first!");
+        return;
+      }
+
+      const btn = document.getElementById("auraFarmBtn");
+      const earthWrapper = document.getElementById("earthWrapper");
+      const universe = document.getElementById("universeContainer");
+      const uRect = universe.getBoundingClientRect();
+
+      btn.disabled = true;
+      btn.textContent = "⚡ Extracting Aura & Sorting...";
+      earthWrapper.classList.add("aura-farming");
+
+      let delay = 200;
+      categories.forEach((cat) => {
+        const photos = appState.photos[cat];
+        if (!photos.length) return;
+
+        const targetBox = document.getElementById(`box-${cat}`);
+        const bRect = targetBox.getBoundingClientRect();
+        const targetX = bRect.left - uRect.left + bRect.width / 2 - 19;
+        const targetY = bRect.top - uRect.top + bRect.height / 2 - 19;
+        const startX = uRect.width / 2 - 19;
+        const startY = uRect.height / 2 - 19;
+
+        photos.slice(0, 4).forEach((src) => {
+          setTimeout(() => {
+            const shard = document.createElement("img");
+            shard.src = src;
+            shard.className = "flying-photo-shard";
+            shard.style.left = `${startX}px`;
+            shard.style.top = `${startY}px`;
+            shard.style.transform = "scale(0.4) rotate(0deg)";
+            universe.appendChild(shard);
+
+            requestAnimationFrame(() => {
+              const dx = targetX - startX;
+              const dy = targetY - startY;
+              shard.style.transform = `translate(${dx}px, ${dy}px) scale(1.15) rotate(360deg)`;
+              shard.style.opacity = "0.15";
+            });
+
+            setTimeout(() => {
+              targetBox.classList.add("pulse-absorb");
+              setTimeout(() => targetBox.classList.remove("pulse-absorb"), 350);
+              shard.remove();
+            }, 720);
+          }, delay);
+          delay += 140;
+        });
+      });
+
+      setTimeout(() => {
+        earthWrapper.classList.remove("aura-farming");
+        btn.disabled = false;
+        btn.textContent = "Go to Next: Aura Farming Process ⚡";
+        switchStage("stage2");
+      }, 2600);
+    });
+
+    /* ==================== 6. STAGE 2 FORM & DYNAMIC CAPTIONS (MAX 5) ==================== */
+    const yearInput = document.getElementById("recapYear");
+    const nameInput = document.getElementById("userName");
+    const customCaptionsWrapper = document.getElementById("customCaptionsWrapper");
+    const captionInputsList = document.getElementById("captionInputsList");
+    const addMoreCaptionBtn = document.getElementById("addMoreCaptionBtn");
+
+    yearInput.addEventListener("input", () => {
+      appState.year = yearInput.value || "2026";
+      saveStateToDB();
+    });
+
+    nameInput.addEventListener("input", () => {
+      appState.userName = nameInput.value;
+      saveStateToDB();
+    });
+
+    document.querySelectorAll('input[name="extraCaptionToggle"]').forEach((radio) => {
+      radio.addEventListener("change", (e) => {
+        appState.extraCaptionMode = e.target.value;
+        if (e.target.value === "yes") {
+          customCaptionsWrapper.classList.remove("hidden");
+        } else {
+          customCaptionsWrapper.classList.add("hidden");
+        }
+        saveStateToDB();
+      });
+    });
+
+    function renderCaptionBoxes() {
+      captionInputsList.innerHTML = "";
+      appState.customCaptions.forEach((val, idx) => {
+        const div = document.createElement("div");
+        div.className = "caption-item";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "custom-caption-input";
+        inp.maxLength = 45;
+        inp.placeholder = `Caption ${idx + 1} (e.g. Unstoppable Memories)`;
+        inp.value = val;
+        inp.addEventListener("input", (e) => {
+          appState.customCaptions[idx] = e.target.value;
+          saveStateToDB();
+        });
+        div.appendChild(inp);
+        captionInputsList.appendChild(div);
+      });
+
+      const count = appState.customCaptions.length;
+      addMoreCaptionBtn.textContent = count >= 5 ? "Max 5 Captions Reached" : `+ Add More (${count}/5)`;
+      addMoreCaptionBtn.disabled = count >= 5;
+    }
+
+    addMoreCaptionBtn.addEventListener("click", () => {
+      if (appState.customCaptions.length < 5) {
+        appState.customCaptions.push("");
+        renderCaptionBoxes();
+        saveStateToDB();
+      }
+    });
+
+    /* ==================== 7. INSTAGRAM-STYLE AUDIO CUTTER ==================== */
+    const audioFileInput = document.getElementById("audioFileInput");
+    const audioCutterPanel = document.getElementById("audioCutterPanel");
+    const hiddenAudioPlayer = document.getElementById("hiddenAudioPlayer");
+    const audioStartSlider = document.getElementById("audioStartSlider");
+    const trimStartLabel = document.getElementById("trimStartLabel");
+    const waveformBars = document.getElementById("waveformBars");
+    const previewAudioBtn = document.getElementById("previewAudioBtn");
+
+    function buildWaveformBars() {
+      waveformBars.innerHTML = "";
+      for (let i = 0; i < 36; i++) {
+        const bar = document.createElement("div");
+        bar.className = "wave-bar";
+        const h = Math.floor(25 + Math.sin(i * 0.7) * 35 + Math.random() * 40);
+        bar.style.height = `${Math.min(100, Math.max(20, h))}%`;
+        waveformBars.appendChild(bar);
+      }
+    }
+
+    function updateWaveformHighlight() {
+      const bars = document.querySelectorAll(".wave-bar");
+      if (!bars.length || audioTotalSec <= 0) return;
+
+      const startRatio = audioStartSec / audioTotalSec;
+      const clipRatio = Math.min(1, 35 / audioTotalSec);
+
+      bars.forEach((bar, i) => {
+        const pos = i / bars.length;
+        if (pos >= startRatio && pos <= startRatio + clipRatio) {
+          bar.classList.add("active-clip");
+        } else {
+          bar.classList.remove("active-clip");
+        }
+      });
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    audioFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      audioBufferFile = file;
+      document.getElementById("songNameDisplay").textContent = `🎵 ${file.name}`;
+      const url = URL.createObjectURL(file);
+      hiddenAudioPlayer.src = url;
+
+      hiddenAudioPlayer.onloadedmetadata = () => {
+        audioTotalSec = Math.floor(hiddenAudioPlayer.duration) || 60;
+        audioStartSec = 0;
+        audioStartSlider.max = Math.max(0, audioTotalSec - 5);
+        audioStartSlider.value = 0;
+        trimStartLabel.textContent = "0:00";
+
+        buildWaveformBars();
+        updateWaveformHighlight();
+        audioCutterPanel.classList.remove("hidden");
+      };
+    });
+
+    audioStartSlider.addEventListener("input", () => {
+      audioStartSec = Number(audioStartSlider.value);
+      trimStartLabel.textContent = formatTime(audioStartSec);
+      updateWaveformHighlight();
+
+      if (isPreviewPlaying) {
+        hiddenAudioPlayer.currentTime = audioStartSec;
+      }
+    });
+
+    previewAudioBtn.addEventListener("click", () => {
+      if (!hiddenAudioPlayer.src) return;
+      if (isPreviewPlaying) {
+        hiddenAudioPlayer.pause();
+        isPreviewPlaying = false;
+        previewAudioBtn.textContent = "▶ Preview Cut";
+      } else {
+        hiddenAudioPlayer.currentTime = audioStartSec;
+        hiddenAudioPlayer.play();
+        isPreviewPlaying = true;
+        previewAudioBtn.textContent = "⏸ Stop Preview";
+      }
+    });
+
+    /* ==================== 8. CINEMATIC MOTION-GRAPHICS ENGINE ==================== */
+    function loadImageElement(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function easeOutExpo(t) {
+      return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    }
+
+    const particles = Array.from({ length: 45 }, () => ({
+      x: Math.random() * 720,
+      y: Math.random() * 1280,
+      r: 1.5 + Math.random() * 3.5,
+      vy: -(0.6 + Math.random() * 1.8),
+      vx: (Math.random() - 0.5) * 0.8,
+      color: Math.random() > 0.4 ? "rgba(0, 240, 255, 0.55)" : "rgba(251, 191, 36, 0.65)"
+    }));
+
+    function updateAndDrawParticles(ctx) {
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) p.y = 1290;
+        if (p.x < -10) p.x = 730;
+        if (p.x > 730) p.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      });
+    }
+
+    function drawGlassPhotoCard(ctx, img, x, y, w, h, zoom = 1, borderColor = "#00f0ff") {
+      if (!img) return;
+      ctx.save();
+
+      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 14;
+
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 26);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+      ctx.clip();
+
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let drawW, drawH;
+      if (imgRatio > boxRatio) {
+        drawH = h * zoom;
+        drawW = drawH * imgRatio;
+      } else {
+        drawW = w * zoom;
+        drawH = drawW / imgRatio;
+      }
+      ctx.drawImage(img, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH);
+
+      const vig = ctx.createLinearGradient(0, y + h * 0.55, 0, y + h);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(2,6,23,0.85)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 26);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    document.getElementById("generateVideoBtn").addEventListener("click", async () => {
+      if (isPreviewPlaying) {
+        hiddenAudioPlayer.pause();
+        isPreviewPlaying = false;
+        previewAudioBtn.textContent = "▶ Preview Cut";
+      }
+
+      switchStage("stage3");
+      const downloadSection = document.getElementById("downloadSection");
+      const progressFill = document.getElementById("renderProgressFill");
+      const statusText = document.getElementById("renderStatusText");
+      const percentText = document.getElementById("renderPercentText");
+      const statusTitle = document.getElementById("renderStatusTitle");
+
+      downloadSection.classList.add("hidden");
+      progressFill.style.width = "0%";
+      percentText.textContent = "0%";
+      statusTitle.textContent = "Rendering Motion Graphics...";
+      statusText.textContent = "Loading 3D layers & transitions...";
+
+      const taggedPhotos = [];
+      const catLabels = {
+        individual: "SOLO AURA",
+        group: "THE SQUAD",
+        event: "CORE MEMORY",
+        vibes: "DAILY VIBE"
+      };
+
+      Object.keys(appState.photos).forEach((cat) => {
+        appState.photos[cat].forEach((src) => {
+          taggedPhotos.push({ src, label: catLabels[cat] });
+        });
+      });
+
+      const loadedAssets = [];
+      for (const item of taggedPhotos) {
+        const imgObj = await loadImageElement(item.src);
+        if (imgObj) loadedAssets.push({ img: imgObj, label: item.label });
+      }
+
+      const year = appState.year || "2026";
+      const uName = (appState.userName || "LEGEND").toUpperCase();
+      let captions = [];
+
+      if (appState.extraCaptionMode === "yes") {
+        captions = appState.customCaptions.map((c) => c.trim()).filter((c) => c.length > 0);
+      }
+      if (captions.length === 0) {
+        captions = [
+          `365 DAYS OF ${year}`,
+          "UNSTOPPABLE ENERGY",
+          "NO EXCUSES. ONLY GROWTH.",
+          "GOLDEN MEMORIES LOCKED",
+          `CHAPTER ${year}: COMPLETE`
+        ];
+      }
+
+      const scenes = [];
+      scenes.push({ type: "intro", duration: 3.0 });
+
+      let idx = 0;
+      let capIdx = 0;
+      while (idx < loadedAssets.length && scenes.length < 22) {
+        if (loadedAssets.length - idx >= 3 && idx % 3 === 1) {
+          scenes.push({
+            type: "collage3",
+            items: [loadedAssets[idx], loadedAssets[idx + 1], loadedAssets[idx + 2]],
+            caption: captions[capIdx % captions.length],
+            duration: 2.8
+          });
+          idx += 3;
+          capIdx++;
+        } else if (loadedAssets.length - idx >= 2 && idx % 2 === 1) {
+          scenes.push({
+            type: "collage2",
+            items: [loadedAssets[idx], loadedAssets[idx + 1]],
+            caption: captions[capIdx % captions.length],
+            duration: 2.6
+          });
+          idx += 2;
+          capIdx++;
+        } else {
+          scenes.push({
+            type: "single",
+            item: loadedAssets[idx],
+            caption: captions[capIdx % captions.length],
+            duration: 2.3
+          });
+          idx += 1;
+          capIdx++;
+        }
+      }
+
+      scenes.push({ type: "outro", duration: 3.0 });
+      const totalDurationSec = Math.min(60, scenes.reduce((acc, s) => acc + s.duration, 0));
+
+      const canvas = document.getElementById("recapCanvas");
+      const ctx = canvas.getContext("2d");
+      const videoStream = canvas.captureStream(30);
+
+      let audioCtx, audioSource, audioDest;
+      if (audioBufferFile && hiddenAudioPlayer.src) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          audioDest = audioCtx.createMediaStreamDestination();
+          const arrayBuf = await audioBufferFile.arrayBuffer();
+          const decodedAudio = await audioCtx.decodeAudioData(arrayBuf);
+
+          audioSource = audioCtx.createBufferSource();
+          audioSource.buffer = decodedAudio;
+          audioSource.connect(audioDest);
+          audioSource.start(0, audioStartSec, totalDurationSec);
+
+          audioDest.stream.getAudioTracks().forEach((track) => videoStream.addTrack(track));
+        } catch (err) {
+          console.warn("Audio mix skipped:", err);
+        }
+      }
+
+      let mimeType = "video/webm;codecs=vp9";
+      if (MediaRecorder.isTypeSupported("video/mp4")) mimeType = "video/mp4";
+      else if (MediaRecorder.isTypeSupported("video/webm;codecs=h264")) mimeType = "video/webm;codecs=h264";
+
+      const recorder = new MediaRecorder(videoStream, { mimeType, videoBitsPerSecond: 5500000 });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      recorder.onstop = () => {
+        if (audioSource) { try { audioSource.stop(); } catch (e) {} }
+        const blob = new Blob(chunks, { type: mimeType });
+        const downloadBtn = document.getElementById("downloadVideoBtn");
+        downloadBtn.href = URL.createObjectURL(blob);
+        downloadBtn.download = `${uName}_${year}_Pro_Recap.mp4`;
+
+        statusTitle.textContent = "Your Pro 2026 Recap is Ready! 🔥";
+        statusText.textContent = `Complete (${Math.round(totalDurationSec)}s • HD Motion Graphics)`;
+        percentText.textContent = "100%";
+        progressFill.style.width = "100%";
+        downloadSection.classList.remove("hidden");
+      };
+
+      recorder.start();
+      const startTime = performance.now();
+
+      function drawFrame(now) {
+        const elapsedSec = (now - startTime) / 1000;
+        const progress = Math.min(1, elapsedSec / totalDurationSec);
+
+        const pct = Math.floor(progress * 100);
+        progressFill.style.width = `${pct}%`;
+        percentText.textContent = `${pct}%`;
+        statusText.textContent = `Rendering effects... (${Math.floor(elapsedSec)}s / ${Math.ceil(totalDurationSec)}s)`;
+
+        let accum = 0;
+        let currentScene = scenes[scenes.length - 1];
+        let sceneLocalTime = 0;
+
+        for (const s of scenes) {
+          if (elapsedSec >= accum && elapsedSec < accum + s.duration) {
+            currentScene = s;
+            sceneLocalTime = elapsedSec - accum;
+            break;
+          }
+          accum += s.duration;
+        }
+
+        const t = Math.min(1, sceneLocalTime / currentScene.duration);
+        const snapEase = easeOutExpo(Math.min(1, t * 2.2));
+
+        const bgGrad = ctx.createRadialGradient(360, 640, 60, 360, 640, 750);
+        bgGrad.addColorStop(0, "#0f172a");
+        bgGrad.addColorStop(1, "#02040a");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 720, 1280);
+
+        updateAndDrawParticles(ctx);
+
+        if (currentScene.type === "intro") {
+          ctx.save();
+          ctx.strokeStyle = `rgba(0, 240, 255, ${1 - t})`;
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(360, 640, 60 + snapEase * 320, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const scale = 2.2 - snapEase * 1.2;
+          ctx.translate(360, 640);
+          ctx.scale(scale, scale);
+          ctx.globalAlpha = snapEase;
+
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "bold 30px Orbitron, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`THE ${year} ARCHIVE`, 0, -75);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 74px Orbitron, sans-serif";
+          ctx.shadowColor = "#00f0ff";
+          ctx.shadowBlur = 25;
+          ctx.fillText(uName, 0, 15);
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#00f0ff";
+          ctx.font = "600 24px Poppins, sans-serif";
+          ctx.fillText("AURA FARMING RECAP", 0, 78);
+          ctx.restore();
+
+        } else if (currentScene.type === "single") {
+          ctx.save();
+          ctx.globalAlpha = 0.28;
+          ctx.filter = "blur(24px)";
+          ctx.drawImage(currentScene.item.img, -40, -40, 800, 1360);
+          ctx.restore();
+
+          const slideY = (1 - snapEase) * 280;
+          const tiltAngle = (1 - snapEase) * -0.08 + Math.sin(t * Math.PI) * 0.015;
+          const cardZoom = 1.0 + t * 0.16;
+
+          ctx.save();
+          ctx.translate(360, 570 + slideY);
+          ctx.rotate(tiltAngle);
+          drawGlassPhotoCard(ctx, currentScene.item.img, -305, -430, 610, 860, cardZoom, "#00f0ff");
+          ctx.restore();
+
+          drawProKineticCaption(ctx, currentScene.item.label, currentScene.caption, snapEase);
+
+        } else if (currentScene.type === "collage2") {
+          const leftOffset = (1 - snapEase) * -500;
+          const rightOffset = (1 - snapEase) * 500;
+          const z = 1.02 + t * 0.12;
+
+          drawGlassPhotoCard(ctx, currentScene.items[0].img, 45, 110 + leftOffset, 630, 440, z, "#00f0ff");
+          drawGlassPhotoCard(ctx, currentScene.items[1].img, 45, 575 + rightOffset, 630, 440, z, "#fbbf24");
+
+          drawProKineticCaption(ctx, "DUAL FRAME", currentScene.caption, snapEase);
+
+        } else if (currentScene.type === "collage3") {
+          const s1 = easeOutExpo(Math.min(1, t * 3.0));
+          const s2 = easeOutExpo(Math.min(1, Math.max(0, (t - 0.1) * 3.0)));
+          const s3 = easeOutExpo(Math.min(1, Math.max(0, (t - 0.2) * 3.0)));
+          const z = 1.02 + t * 0.12;
+
+          drawGlassPhotoCard(ctx, currentScene.items[0].img, 45, 105 + (1 - s1) * -300, 630, 460, z, "#fbbf24");
+          drawGlassPhotoCard(ctx, currentScene.items[1].img, 45 + (1 - s2) * -350, 590, 302, 420, z, "#00f0ff");
+          drawGlassPhotoCard(ctx, currentScene.items[2].img, 373 + (1 - s3) * 350, 590, 302, 420, z, "#8b5cf6");
+
+          drawProKineticCaption(ctx, "TRIPLE AURA", currentScene.caption, snapEase);
+
+        } else if (currentScene.type === "outro") {
+          ctx.save();
+          ctx.translate(360, 640);
+          ctx.scale(0.9 + snapEase * 0.1, 0.9 + snapEase * 0.1);
+          ctx.globalAlpha = snapEase;
+
+          ctx.fillStyle = "#00f0ff";
+          ctx.font = "bold 28px Orbitron, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`CHAPTER ${year} SEALED`, 0, -65);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 56px Orbitron, sans-serif";
+          ctx.fillText(`NEXT: ${Number(year) + 1}`, 0, 15);
+
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "700 28px Poppins, sans-serif";
+          ctx.fillText(`@${uName}`, 0, 80);
+          ctx.restore();
+        }
+
+        // Cinema Letterbox Bars
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, 720, 68);
+        ctx.fillRect(0, 1212, 720, 68);
+
+        // RGB Transition Flash
+        if (sceneLocalTime < 0.14) {
+          const flashAlpha = (1 - sceneLocalTime / 0.14) * 0.45;
+          ctx.fillStyle = `rgba(0, 240, 255, ${flashAlpha})`;
+          ctx.fillRect(0, 0, 720, 1280);
+        }
+
+        // Top Cinema Bar HUD
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 19px Orbitron, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`REC ● ${year}`, 36, 42);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`${uName}`, 684, 42);
+
+        if (elapsedSec < totalDurationSec) {
+          requestAnimationFrame(drawFrame);
+        } else {
+          recorder.stop();
+        }
+      }
+
+      requestAnimationFrame(drawFrame);
+    });
+
+    function drawProKineticCaption(ctx, tag, captionText, ease) {
+      const slideX = (1 - ease) * -120;
+      ctx.save();
+      ctx.globalAlpha = ease;
+
+      ctx.fillStyle = "rgba(0, 240, 255, 0.18)";
+      ctx.strokeStyle = "#00f0ff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(45 + slideX, 1045, 220, 38, 19);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#00f0ff";
+      ctx.font = "bold 18px Orbitron, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(tag, 155 + slideX, 1070);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 40px Poppins, sans-serif";
+      ctx.textAlign = "left";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
+      ctx.shadowBlur = 14;
+      ctx.fillText(captionText.toUpperCase(), 45 - slideX * 0.5, 1140, 630);
+
+      ctx.restore();
+    }
+
+    document.getElementById("editAgainBtn").addEventListener("click", () => {
+      switchStage("stage1");
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      clearDB();
+      location.reload();
+    });
+
+    // Welcome Popup Open & Cross (✕) Close
+    document.getElementById("closeWelcomeBtn").addEventListener("click", () => {
+      document.getElementById("welcomePopup").classList.add("hidden");
+    });
+
+    document.getElementById("openHelpBtn").addEventListener("click", () => {
+      document.getElementById("welcomePopup").classList.remove("hidden");
+    });
+
+    /* ==================== 9. INITIALIZE APP ON LOAD ==================== */
+    window.addEventListener("DOMContentLoaded", async () => {
+      await initDB();
+      const saved = await loadStateFromDB();
+
+      if (saved) {
+        appState = { ...appState, ...saved };
+        yearInput.value = appState.year || "2026";
+        nameInput.value = appState.userName || "";
+
+        const radio = document.querySelector(
+          `input[name="extraCaptionToggle"][value="${appState.extraCaptionMode}"]`
+        );
+        if (radio) radio.checked = true;
+
+        if (appState.extraCaptionMode === "yes") {
+          customCaptionsWrapper.classList.remove("hidden");
+        }
+        renderCaptionBoxes();
+        renderUniverseUI();
+
+        if (appState.currentStage && appState.currentStage !== "stage3") {
+          switchStage(appState.currentStage);
+        }
+      } else {
+        renderCaptionBoxes();
+        renderUniverseUI();
+      }
+
+      setupMobileBackNavigation();
+    });
+  </script>
 </body>
 </html>
